@@ -1,0 +1,25 @@
+1. Build: A playable touch game (Snake) on the colour screen. It saves and loads a high-score leaderboard from the SD card. This pushes multi-device SPI bus sharing and fast screen updates.
+2. the parts needed SPI: Touch Mini-Arcade and High-Score File System Technology: SPI only Wokwi parts: ILI9341 SPI TFT display (with built-in SPI touch) and a microSD card module, sharing MOSI, MISO and SCK with separate CS pins.
+3. ESP32 pin table: 
+Left Pin	GPIO / Label	Right Pin	GPIO / Label	Function & Restrictions
+1	3V3	38	GND	Power (3.3V out) / Ground
+2	EN	37	IO23	Enable (Active High) / Digital I/O
+3	VP (IO36)	36	IO22	ADC1_CH0, Input Only / Digital I/O, Default I2C SCL
+4	VN (IO39)	35	TX (IO1)	ADC1_CH3, Input Only / UART0 TX (Debug Serial)
+5	IO34	34	RX (IO3)	ADC1_CH6, Input Only / UART0 RX (Debug Serial)
+6	IO35	33	IO21	ADC1_CH7, Input Only / Digital I/O, Default I2C SDA
+7	IO32	32	GND	ADC1_CH4, Touch9 / Ground
+8	IO33	31	IO19	ADC1_CH5, Touch8 / VSPI MISO
+9	IO25	30	IO18	ADC2_CH8, DAC1 / VSPI SCK
+10	IO26	29	IO5	ADC2_CH9, DAC2 / VSPI SS, Strapping Pin
+11	IO27	28	IO17	ADC2_CH7, Touch7 / UART2 TX
+12	IO14	27	IO16	ADC2_CH6, Touch6, HSPI SCK / UART2 RX
+13	IO12	26	IO4	ADC2_CH5, Touch5, HSPI MISO, Strapping Pin / ADC2_CH0, Touch0
+14	GND	25	IO2	Ground / ADC2_CH2, Touch2, Strapping Pin, Onboard LED
+15	IO13	24	IO15	ADC2_CH4, Touch4, HSPI MOSI / ADC2_CH3, Touch3, HSPI SS, Strapping Pin
+16	IO9	23	IO8	HSPI MISO, Flash SPI / Flash SPI (Do Not Use)
+17	IO10	22	IO7	HSPI SCK, Flash SPI / Flash SPI (Do Not Use)
+18	IO11	21	IO6	HSPI SS, Flash SPI / Flash SPI (Do Not Use)
+19	5V (VIN)	20	RST	5V Input (USB or external) / Reset (Active Low)
+4. IDEA: i want to creat a classic snake game where a snake eats apple which come on the screen at random positions and after eating one apple the score goes up by 1 point and if the snake touches the boundary of the screen or touches its own body the game ends and the score gets outputed also the high-score gets stored and every time the game reloads the score does not start from 0 only when the game ends or the user quits themselves the score gets restarted 
+5. milestones to finish: wiring, coding, storing the score, first output, final polish

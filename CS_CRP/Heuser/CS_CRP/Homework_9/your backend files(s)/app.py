@@ -43,6 +43,10 @@ def portfolio():
 def api_holocron():
     return render_template("pokedex.html")
 
+@app.route("/embedded")
+def embedded():
+    return render_template("embedded.html")
+
 @app.route("/api/pokemon/<id_or_name>")
 def proxy_pokemon(id_or_name):
     data, status = fetch_from_pokeapi(f"pokemon/{id_or_name.lower()}")

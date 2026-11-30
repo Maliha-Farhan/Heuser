@@ -140,8 +140,8 @@
 
     .shelf-deck {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.6rem;
       position: relative;
       z-index: 2;
     }
@@ -196,6 +196,7 @@
       width: 14px;
       background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 60%, rgba(255, 255, 255, 0.4) 85%, rgba(0, 0, 0, 0.15) 100%);
       border-right: 1px solid rgba(0, 0, 0, 0.12);
+      pointer-events: none;
       z-index: 3;
     }
 
@@ -206,10 +207,12 @@
       left: 14px;
       right: 0;
       height: 6px;
+      pointer-events: none;
     }
     .spine-game { background: linear-gradient(90deg, var(--leather-crimson), var(--gold)); }
     .spine-portfolio { background: linear-gradient(90deg, var(--leather-emerald), var(--gold)); }
     .spine-api { background: linear-gradient(90deg, var(--leather-sapphire), var(--gold-bright)); }
+    .spine-embedded { background: linear-gradient(90deg, var(--gold-burnished), var(--leather-emerald)); }
 
     /* Tome Metadata */
     .tome-header {
@@ -282,6 +285,8 @@
 
     /* Leather / Gold Foil Action Buttons */
     .tome-btn {
+      position: relative;
+      z-index: 4;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -341,15 +346,22 @@
     }
 
     /* ═══════════════ RESPONSIVE ═══════════════ */
-    @media (max-width: 980px) {
+    @media (max-width: 1140px) {
+      .shelf-deck {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+      }
+      .shelf-beam {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
       .shelf-deck {
         grid-template-columns: 1fr;
         gap: 2.2rem;
         max-width: 540px;
         margin: 0 auto;
-      }
-      .shelf-beam {
-        display: none;
       }
     }
   </style>
@@ -370,7 +382,7 @@
       </p>
     </header>
 
-    <!-- Bookshelves with 3 Main Tomes -->
+    <!-- Bookshelves with 4 Main Tomes -->
     <div class="shelves-wrapper">
       <div class="shelf-deck">
 
@@ -440,6 +452,28 @@
           </a>
         </article>
 
+        <!-- TOME IV: Snake Game / SPI Embedded Arcade -->
+        <article class="tome-card">
+          <div class="spine-accent spine-embedded"></div>
+          <div>
+            <div class="tome-header">
+              <span class="tome-volume"><span class="tome-icon">🐍</span> Volume IV · Embedded</span>
+              <h2 class="tome-title">SPI Touch Snake Arcade</h2>
+              <p class="tome-desc">
+                An ESP32 SPI-only classic Snake mini-arcade featuring an ILI9341 color TFT display, built-in touch controls, and persistent MicroSD high-score &amp; game-state storage.
+              </p>
+            </div>
+            <div class="endpoint-badge" title="Verified live route">
+              <span class="pulse-dot"></span>
+              <span>Live Endpoint: <strong>/embedded</strong></span>
+            </div>
+          </div>
+          <a class="tome-btn" href="/embedded">
+            <span>Open Embedded</span>
+            <span class="btn-arrow">→</span>
+          </a>
+        </article>
+
       </div>
 
       <!-- Wooden Shelf Base Plate -->
@@ -449,9 +483,32 @@
     <!-- Library Footer -->
     <footer class="library-footer">
       <div class="footer-stamp">Repository &amp; Vault · Flask Engine 3.13</div>
-      <p>All three live endpoints active and serving directly on this host.</p>
+      <p>Four verified Flask endpoints are live in this collection.</p>
     </footer>
   </div>
 
+  <!-- Supports both Flask routes (/game, /portfolio, /api, /embedded) and local folder preview -->
+  <script>
+    (function () {
+      var isLocalFolder =
+        window.location.protocol === "file:" ||
+        window.location.pathname.indexOf("/home/") !== -1;
+      if (!isLocalFolder) return;
+
+      var localRoutes = {
+        "/game": "../game/game.html",
+        "/portfolio": "../portfolio/index.html",
+        "/api": "../api/index.html",
+        "/embedded": "../embedded/embedded.html"
+      };
+
+      document.querySelectorAll("a.tome-btn").forEach(function (link) {
+        var href = link.getAttribute("href");
+        if (localRoutes[href]) {
+          link.setAttribute("href", localRoutes[href]);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
