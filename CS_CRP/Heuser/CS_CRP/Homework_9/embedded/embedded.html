@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPI Touch Snake Mini-Arcade — The Athenaeum of Maliha Farhan</title>
+  <meta name="description" content="ESP32 SPI-only Touch Snake Mini-Arcade with MicroSD High-Score Leaderboard." />
+
+  <!-- Google Fonts matching Library Home -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --wood-deep: #160c07;
+      --wood-rich: #24140b;
+      --wood-warm: #341d11;
+      --wood-shelf: #452818;
+      --parchment: #f6efe2;
+      --parchment-deep: #ebdcbf;
+      --parchment-border: #d6be96;
+      --gold: #d4af37;
+      --gold-bright: #f0cf65;
+      --gold-burnished: #a67c1e;
+      --leather-crimson: #681d1a;
+      --leather-emerald: #1a3c34;
+      --leather-sapphire: #192e4a;
+      --ink: #20150f;
+      --ink-muted: #5e4c3e;
+      --amber-glow: rgba(235, 185, 95, 0.22);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--wood-deep);
+      background-image:
+        radial-gradient(ellipse 90% 60% at 50% -10%, rgba(240, 207, 101, 0.18) 0%, transparent 65%),
+        radial-gradient(circle at 15% 45%, rgba(69, 40, 24, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 85% 70%, rgba(104, 29, 26, 0.25) 0%, transparent 50%),
+        linear-gradient(180deg, #1d0f09 0%, #160c07 40%, #0d0604 100%);
+      color: var(--parchment);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.12rem;
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem 4rem;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══════════════ TOP BACK NAVIGATION ═══════════════ */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.65rem 1.25rem;
+      border-radius: 6px;
+      color: #fff9ee;
+      background: linear-gradient(135deg, var(--wood-warm) 0%, var(--wood-deep) 100%);
+      border: 1px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    .back-home-btn:hover {
+      background: linear-gradient(135deg, var(--gold-burnished) 0%, var(--gold) 100%);
+      color: #120904;
+      border-color: #fff2c4;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
+    }
+
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: rgba(246, 239, 226, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+
+    /* ═══════════════ HEADER ═══════════════ */
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .crest-insignia {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      font-weight: 700;
+      color: #fff9ed;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8), 0 0 30px rgba(240, 207, 101, 0.22);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ═══════════════ MAIN PARCHMENT FOLIO ═══════════════ */
+    .folio-card {
+      background: var(--parchment);
+      color: var(--ink);
+      border-radius: 10px 14px 14px 10px;
+      border: 1px solid var(--parchment-border);
+      padding: 2.4rem 2.2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        -12px 0 20px -6px rgba(0, 0, 0, 0.65),
+        0 25px 60px rgba(0, 0, 0, 0.75),
+        inset 0 0 45px rgba(180, 140, 80, 0.14);
+    }
+
+    .folio-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 14px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 60%, rgba(255, 255, 255, 0.4) 85%, rgba(0, 0, 0, 0.15) 100%);
+      border-right: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .folio-ribbon {
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, var(--gold-burnished), var(--leather-emerald), var(--gold));
+    }
+
+    .folio-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.2rem;
+      align-items: start;
+      padding-left: 0.6rem;
+    }
+
+    .section-heading {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--leather-crimson);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--parchment-border);
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .tech-box {
+      display: inline-block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      background: rgba(26, 60, 52, 0.1);
+      border: 1px solid rgba(26, 60, 52, 0.28);
+      color: var(--leather-emerald);
+      margin-bottom: 1.4rem;
+    }
+
+    .explanation-text {
+      font-size: 1.08rem;
+      color: var(--ink);
+      margin-bottom: 1.6rem;
+      text-align: justify;
+    }
+
+    /* ═══════════════ PARTS LIST ═══════════════ */
+    .parts-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .parts-list li {
+      background: rgba(235, 220, 191, 0.55);
+      border: 1px solid var(--parchment-border);
+      border-left: 4px solid var(--gold-burnished);
+      border-radius: 6px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .parts-list strong {
+      font-family: 'Cinzel', serif;
+      font-size: 0.92rem;
+      color: var(--wood-warm);
+    }
+
+    .pin-note {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 0.1rem;
+    }
+
+    /* ═══════════════ SCREENSHOT SHOWCASE ═══════════════ */
+    .screenshot-frame {
+      background: var(--wood-rich);
+      border: 2px solid var(--gold-burnished);
+      border-radius: 10px;
+      padding: 0.9rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      margin-bottom: 1.4rem;
+    }
+
+    .screenshot-frame img {
+      display: block;
+      width: 100%;
+      max-height: 390px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #0d0604;
+    }
+
+    .screenshot-caption {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      color: var(--parchment-deep);
+      margin-top: 0.65rem;
+    }
+
+    /* ═══════════════ BIG SIMULATION CTA BUTTON ═══════════════ */
+    .sim-launch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+      text-decoration: none;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 1.2rem 1.6rem;
+      border-radius: 8px;
+      color: #160c07;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 55%, var(--gold-burnished) 100%);
+      border: 2px solid #fff2c4;
+      box-shadow: 0 10px 26px rgba(166, 124, 30, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+
+    .sim-launch-btn:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #ffe384 0%, var(--gold-bright) 100%);
+      box-shadow: 0 14px 32px rgba(212, 175, 55, 0.6);
+    }
+
+    .bottom-actions {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (max-width: 860px) {
+      .folio-grid {
+        grid-template-columns: 1fr;
+      }
+      .folio-card {
+        padding: 1.8rem 1.4rem 1.8rem 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+      <a class="back-home-btn" href="/">← Back to Library Home</a>
+      <span class="tech-pill">⚡ Technology: SPI Only (Shared VSPI Bus)</span>
+    </nav>
+
+    <!-- Project Title Header -->
+    <header class="page-header">
+      <span class="crest-insignia">Volume IV · Embedded Systems Archive</span>
+      <h1>SPI Touch Snake Mini-Arcade</h1>
+    </header>
+
+    <!-- Main Parchment Folio -->
+    <main class="folio-card">
+      <div class="folio-ribbon"></div>
+
+      <div class="folio-grid">
+        <!-- Left Column: Technology, Explanation & Parts List -->
+        <section>
+          <h2 class="section-heading">Technology Used</h2>
+          <div class="tech-box">
+            SPI Only — ESP32 Shared VSPI Bus (SCK: 18, MISO: 19, MOSI: 23) with Individual CS Pins
+          </div>
+
+          <h2 class="section-heading">Project Overview</h2>
+          <p class="explanation-text">
+            This embedded mini-arcade runs a playable touch-controlled Snake game on an ESP32 DevKit V1 connected exclusively over a shared hardware SPI bus. The ILI9341 color TFT display, built-in XPT2046 touch controller, and MicroSD card module all share the MOSI, MISO, and SCK lines while using separate Chip Select (CS) pins for clean bus arbitration. Eating randomly spawned apples grows the snake and increases the score, whereas hitting a boundary or the snake's own body ends the round and logs the result to a persistent top-5 SD card leaderboard. Active progress is continuously saved to the MicroSD card so reloads resume with the player's current score intact, resetting to zero only on Game Over or Quit.
+          </p>
+
+          <h2 class="section-heading">Hardware Parts List</h2>
+          <ul class="parts-list">
+            <li>
+              <strong>1× ESP32 DevKit V1 (32-pin)</strong>
+              <span class="pin-note">Main controller running the game engine &amp; VSPI bus (SCK=D18, MISO=D19, MOSI=D23)</span>
+            </li>
+            <li>
+              <strong>1× ILI9341 2.8" SPI TFT Display (240×320)</strong>
+              <span class="pin-note">Color display with incremental cell updates (CS=D15, D/C=D2, RST=D4)</span>
+            </li>
+            <li>
+              <strong>1× XPT2046 Resistive Touch Controller (Built-in)</strong>
+              <span class="pin-note">On-screen touch D-Pad &amp; tap-to-steer input (T_CS=D5, T_IRQ=D27)</span>
+            </li>
+            <li>
+              <strong>1× MicroSD Card Module + FAT16 MicroSD Card</strong>
+              <span class="pin-note">Stores top-5 leaderboard &amp; active game state across reloads (SD_CS=D21)</span>
+            </li>
+            <li>
+              <strong>1× Passive Piezo Buzzer</strong>
+              <span class="pin-note">Audio feedback for apple pickups, calibration &amp; Game Over (D26)</span>
+            </li>
+            <li>
+              <strong>Resistors (2× 100Ω, 1× 10kΩ) &amp; Breadboard</strong>
+              <span class="pin-note">100Ω backlight &amp; buzzer current limiters, 10kΩ T_IRQ pull-up</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Right Column: Screenshot & Big Simulation Launch Button -->
+        <aside>
+          <h2 class="section-heading">Simulation Preview</h2>
+          <div class="screenshot-frame">
+            <img
+              src="{{ url_for('static', filename='snake/snake-game.gif') }}"
+              alt="SPI Touch Snake Mini-Arcade running in the Velxio ESP32 simulator"
+            />
+            <div class="screenshot-caption">
+              Live Velxio simulation: ILI9341 TFT + XPT2046 Touch + MicroSD over shared SPI
+            </div>
+          </div>
+
+          <a
+            class="sim-launch-btn"
+            href="https://velxio.dev/maliha-farhan/snake-game/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>🐍 Open Live Simulation on Velxio</span>
+            <span>↗</span>
+          </a>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Bottom Way Back Button -->
+    <div class="bottom-actions">
+      <a class="back-home-btn" href="/">← Return to Library Home</a>
+    </div>
+  </div>
+
+  <!-- Supports both Flask serving and direct local file preview -->
+  <script>
+    (function () {
+      var isLocalFolder =
+        window.location.protocol === "file:" ||
+        window.location.pathname.indexOf("/embedded/") !== -1;
+      if (!isLocalFolder) return;
+
+      document.querySelectorAll("a.back-home-btn").forEach(function (link) {
+        if (link.getAttribute("href") === "/") {
+          link.setAttribute("href", "../home/index.html");
+        }
+      });
+
+      var previewImg = document.querySelector(".screenshot-frame img");
+      if (previewImg && previewImg.getAttribute("src").indexOf("{" + "{") !== -1) {
+        previewImg.setAttribute("src", "snake-game.gif");
+      }
+    })();
+  </script>
+</body>
+</html>
